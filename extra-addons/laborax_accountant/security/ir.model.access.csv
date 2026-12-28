@@ -1,0 +1,9 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_expense_entry_user,laborax.expense.entry.user,model_laborax_expense_entry,base.group_user,1,0,0,0
+access_laborax_expense_entry_manager,laborax.expense.entry.manager,model_laborax_expense_entry,account.group_account_manager,1,1,1,1
+access_laborax_lab_budget_user,laborax.lab.budget.user,model_laborax_lab_budget,base.group_user,1,0,0,0
+access_laborax_lab_budget_manager,laborax.lab.budget.manager,model_laborax_lab_budget,account.group_account_manager,1,1,1,1
+access_laborax_invoice_user,laborax.invoice.user,model_laborax_invoice,base.group_user,1,0,0,0
+access_laborax_invoice_manager,laborax.invoice.manager,model_laborax_invoice,account.group_account_manager,1,1,1,1
+access_laborax_payment_user,laborax.payment.user,model_laborax_payment,base.group_user,1,0,0,0
+access_laborax_payment_manager,laborax.payment.manager,model_laborax_payment,account.group_account_manager,1,1,1,1

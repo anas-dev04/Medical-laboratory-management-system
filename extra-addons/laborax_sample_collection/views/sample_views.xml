@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_reception_queue_list" model="ir.ui.view">
+        <field name="name">laborax.request.reception.queue.list</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="patient_cin"/>
+                <field name="sample_type_summary"/>
+                <field name="requested_test_ids" widget="many2many_tags"/>
+                <field name="current_stage_label"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_reception_queue_form" model="ir.ui.view">
+        <field name="name">laborax.request.reception.queue.form</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <form string="Incoming Request from Reception" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Patient &amp; Request Details">
+                            <field name="patient_id"/>
+                            <field name="patient_cin"/>
+                            <field name="patient_phone"/>
+                            <field name="request_date"/>
+                        </group>
+                        <group string="Requested Tests &amp; Sample">
+                            <field name="sample_type_summary"/>
+                            <field name="requested_test_ids" widget="many2many_tags"/>
+                            <field name="current_stage_label"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Requested Test Lines">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="test_id"/>
+                                    <field name="sample_type"/>
+                                    <field name="price"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_laborax_sample_list" model="ir.ui.view">
+        <field name="name">laborax.sample.list</field>
+        <field name="model">laborax.sample</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="patient_id"/>
+                <field name="sample_type"/>
+                <field name="requested_test_ids" widget="many2many_tags"/>
+                <field name="suitability_check_result" widget="badge"/>
+                <field name="collection_date"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_sample_form" model="ir.ui.view">
+        <field name="name">laborax.sample.form</field>
+        <field name="model">laborax.sample</field>
+        <field name="arch" type="xml">
+            <form string="Sample Collection &amp; Suitability Check">
+                <header>
+                    <button name="action_record_suitability" string="Save Suitability Check" type="object"
+                            invisible="not id or state != 'collected'"/>
+                    <button name="action_send_to_lab_testing" string="Send to Lab Testing" type="object"
+                            class="oe_highlight" invisible="not id or state != 'checked' or suitability_check_result != 'valid'"/>
+                    <button name="action_return_to_reception" string="Return to Reception" type="object"
+                            invisible="not id or state in ('sent_to_lab', 'returned_reception')"/>
+                    <button name="action_print_label" string="Print Label" type="object"
+                            invisible="not id"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Reception Request &amp; Patient">
+                            <field name="request_id"/>
+                            <field name="patient_id"/>
+                            <field name="patient_cin"/>
+                            <field name="requested_test_ids" widget="many2many_tags"/>
+                        </group>
+                        <group string="Sample &amp; Suitability Check">
+                            <field name="sample_type"/>
+                            <field name="collection_date"/>
+                            <field name="collected_by_id"/>
+                            <field name="suitability_check_result"/>
+                            <field name="suitability_notes" placeholder="Explain suitability check or reason for returning to reception..."/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_requests_from_reception" model="ir.actions.act_window">
+        <field name="name">Requests from Reception</field>
+        <field name="res_model">laborax.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['confirmed', 'sampling', 'sample_issue_reception'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_reception_queue_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_reception_queue_form')})]"/>
+    </record>
+
+    <record id="action_laborax_sample" model="ir.actions.act_window">
+        <field name="name">Samples &amp; Suitability</field>
+        <field name="res_model">laborax.sample</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_sample_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_sample_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_samples_app" name="Sample Collection" sequence="20"/>
+    <menuitem id="menu_laborax_requests_from_reception" name="Requests from Reception" parent="menu_laborax_samples_app" action="action_laborax_requests_from_reception" sequence="10"/>
+    <menuitem id="menu_laborax_samples_list" name="Samples &amp; Suitability" parent="menu_laborax_samples_app" action="action_laborax_sample" sequence="20"/>
+</odoo>

@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Financial Summary & Annual Budget View -->
+    <record id="view_laborax_lab_budget_list" model="ir.ui.view">
+        <field name="name">laborax.lab.budget.list</field>
+        <field name="model">laborax.lab.budget</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="fiscal_year"/>
+                <field name="daily_revenue"/>
+                <field name="monthly_revenue"/>
+                <field name="yearly_revenue"/>
+                <field name="total_spent"/>
+                <field name="remaining_annual_budget"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_lab_budget_form" model="ir.ui.view">
+        <field name="name">laborax.lab.budget.form</field>
+        <field name="model">laborax.lab.budget</field>
+        <field name="arch" type="xml">
+            <form string="Laboratory Revenue, Tests &amp; Budget">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Revenue Breakdown">
+                            <field name="fiscal_year"/>
+                            <field name="daily_revenue"/>
+                            <field name="monthly_revenue"/>
+                            <field name="yearly_revenue"/>
+                        </group>
+                        <group string="Tests Volume">
+                            <field name="daily_tests_count"/>
+                            <field name="monthly_tests_count"/>
+                            <field name="yearly_tests_count"/>
+                        </group>
+                    </group>
+                    <group>
+                        <group string="Annual Budget &amp; Expenses">
+                            <field name="annual_budget"/>
+                            <field name="stock_spent"/>
+                            <field name="maintenance_spent"/>
+                            <field name="total_spent"/>
+                            <field name="remaining_annual_budget"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Patient Invoices -->
+    <record id="view_laborax_invoice_list" model="ir.ui.view">
+        <field name="name">laborax.invoice.list</field>
+        <field name="model">laborax.invoice</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="patient_id"/>
+                <field name="tests_count"/>
+                <field name="invoice_date"/>
+                <field name="amount_total"/>
+                <field name="amount_paid"/>
+                <field name="amount_residual"/>
+                <field name="payment_state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_invoice_form" model="ir.ui.view">
+        <field name="name">laborax.invoice.form</field>
+        <field name="model">laborax.invoice</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="payment_state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request &amp; Patient">
+                            <field name="request_id"/>
+                            <field name="patient_id"/>
+                            <field name="tests_count"/>
+                            <field name="invoice_date"/>
+                        </group>
+                        <group string="Totals &amp; Balances">
+                            <field name="amount_total"/>
+                            <field name="amount_paid"/>
+                            <field name="amount_residual"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Payments">
+                            <field name="payment_ids">
+                                <list editable="bottom">
+                                    <field name="payment_date"/>
+                                    <field name="payment_method"/>
+                                    <field name="reference"/>
+                                    <field name="amount"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Stock Orders Queue for Accountant -->
+    <record id="view_laborax_accountant_stock_list" model="ir.ui.view">
+        <field name="name">laborax.stock.movement.accountant.list</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="name"/>
+                <field name="movement_date"/>
+                <field name="estimated_total_cost"/>
+                <field name="accountant_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_accountant_stock_form" model="ir.ui.view">
+        <field name="name">laborax.stock.movement.accountant.form</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="arch" type="xml">
+            <form string="Stock Order Reservation &amp; Payment" create="false">
+                <header>
+                    <button name="action_reserve_stock_order" string="Reserve Funds / Order" type="object"
+                            invisible="not id or accountant_status == 'paid_by_accountant'"/>
+                    <button name="action_pay_and_approve_stock_order" string="Confirm Payment" type="object"
+                            class="oe_highlight" invisible="not id or accountant_status == 'paid_by_accountant'"/>
+                    <field name="accountant_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Order Info">
+                            <field name="movement_date" readonly="1"/>
+                            <field name="estimated_total_cost" readonly="1"/>
+                        </group>
+                        <group string="Accountant Notes">
+                            <field name="accountant_notes" placeholder="Reservation / payment / shortage notes..."/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="1">
+                        <list>
+                            <field name="item_id"/>
+                            <field name="qty_requested"/>
+                            <field name="qty_received"/>
+                            <field name="qty_missing"/>
+                            <field name="unit_price"/>
+                            <field name="line_total"/>
+                        </list>
+                    </field>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Maintenance Bills Queue for Accountant -->
+    <record id="view_laborax_accountant_maint_list" model="ir.ui.view">
+        <field name="name">laborax.maintenance.log.accountant.list</field>
+        <field name="model">laborax.maintenance.log</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="intervention_date"/>
+                <field name="equipment_id"/>
+                <field name="maintenance_type"/>
+                <field name="cost"/>
+                <field name="payment_status" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_accountant_maint_form" model="ir.ui.view">
+        <field name="name">laborax.maintenance.log.accountant.form</field>
+        <field name="model">laborax.maintenance.log</field>
+        <field name="arch" type="xml">
+            <form string="Maintenance Cost &amp; Budget Payment" create="false">
+                <header>
+                    <button name="action_pay_maintenance_cost" string="Pay Maintenance Cost" type="object"
+                            class="oe_highlight" invisible="not id or payment_status == 'paid'"/>
+                    <field name="payment_status" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group string="Equipment &amp; Intervention">
+                            <field name="equipment_id" readonly="1"/>
+                            <field name="intervention_date" readonly="1"/>
+                            <field name="maintenance_type" readonly="1"/>
+                            <field name="description" readonly="1"/>
+                        </group>
+                        <group string="Cost &amp; Payment">
+                            <field name="cost"/>
+                            <field name="payment_status" readonly="1"/>
+                            <field name="paid_date" readonly="1"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_lab_budget" model="ir.actions.act_window">
+        <field name="name">Revenue, Tests &amp; Budget</field>
+        <field name="res_model">laborax.lab.budget</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_laborax_invoice" model="ir.actions.act_window">
+        <field name="name">Patient Invoices</field>
+        <field name="res_model">laborax.invoice</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_laborax_accountant_stock_orders" model="ir.actions.act_window">
+        <field name="name">Stock Orders</field>
+        <field name="res_model">laborax.stock.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('movement_type', '=', 'in'), ('state', '!=', 'draft')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_accountant_stock_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_accountant_stock_form')})]"/>
+    </record>
+
+    <record id="action_laborax_accountant_maint_bills" model="ir.actions.act_window">
+        <field name="name">Maintenance Payments</field>
+        <field name="res_model">laborax.maintenance.log</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_accountant_maint_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_accountant_maint_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_accountant_app" name="Accounting" sequence="50"/>
+    <menuitem id="menu_laborax_lab_budget" name="Revenue, Tests &amp; Budget" parent="menu_laborax_accountant_app" action="action_laborax_lab_budget" sequence="5"/>
+    <menuitem id="menu_laborax_invoices" name="Patient Invoices" parent="menu_laborax_accountant_app" action="action_laborax_invoice" sequence="10"/>
+    <menuitem id="menu_laborax_accountant_stock" name="Stock Orders" parent="menu_laborax_accountant_app" action="action_laborax_accountant_stock_orders" sequence="20"/>
+    <menuitem id="menu_laborax_accountant_maint" name="Maintenance Payments" parent="menu_laborax_accountant_app" action="action_laborax_accountant_maint_bills" sequence="30"/>
+</odoo>

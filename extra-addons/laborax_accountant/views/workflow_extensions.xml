@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- 1. Stock Orders form inside Accounting (view 485) -->
+    <record id="view_laborax_accountant_stock_form_ext" model="ir.ui.view">
+        <field name="name">laborax.accountant.stock.form.ext</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="inherit_id" ref="laborax_accountant.view_laborax_accountant_stock_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_confirm_stock_to_history"
+                            string="Confirm &amp; Send to History"
+                            type="object"
+                            class="btn-primary"
+                            invisible="sent_to_history"/>
+                    <button name="action_print_stock_receipt"
+                            string="Print Receipt"
+                            type="object"
+                            class="btn-secondary ms-2"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Accountant Settlement &amp; History">
+                    <group>
+                        <field name="actual_paid_amount"/>
+                        <field name="payment_method"/>
+                        <field name="payment_ref"/>
+                        <field name="payment_date"/>
+                    </group>
+                    <group>
+                        <field name="sent_to_history" readonly="1"/>
+                        <field name="expense_entry_id" readonly="1"/>
+                        <field name="settlement_notes"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 2. Maintenance form inside Accounting (view 487) -->
+    <record id="view_laborax_accountant_maint_form_ext" model="ir.ui.view">
+        <field name="name">laborax.accountant.maint.form.ext</field>
+        <field name="model">laborax.maintenance.log</field>
+        <field name="inherit_id" ref="laborax_accountant.view_laborax_accountant_maint_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_confirm_maintenance_to_history"
+                            string="Confirm &amp; Send to History"
+                            type="object"
+                            class="btn-primary"
+                            invisible="sent_to_history"/>
+                    <button name="action_print_maintenance_receipt"
+                            string="Print Receipt"
+                            type="object"
+                            class="btn-secondary ms-2"/>
+                </div>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Accountant Verification &amp; History">
+                    <group>
+                        <field name="actual_paid_amount"/>
+                        <field name="payment_method"/>
+                        <field name="payment_ref"/>
+                        <field name="payment_date"/>
+                    </group>
+                    <group>
+                        <field name="sent_to_history" readonly="1"/>
+                        <field name="expense_entry_id" readonly="1"/>
+                        <field name="settlement_notes"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- 3. Filter active Stock Orders (action 182) -->
+    <record id="action_laborax_accountant_stock_orders_domain" model="ir.actions.act_window">
+        <field name="name">Stock Orders</field>
+        <field name="res_model">laborax.stock.movement</field>
+        <field name="domain">[('movement_type', '=', 'in'), ('state', '!=', 'draft'), ('sent_to_history', '=', False)]</field>
+    </record>
+
+    <!-- 4. History list/form views + action + menu -->
+    <record id="view_laborax_expense_entry_list_full" model="ir.ui.view">
+        <field name="name">laborax.expense.entry.list.full</field>
+        <field name="model">laborax.expense.entry</field>
+        <field name="arch" type="xml">
+            <list string="Accountant History &amp; Expense Ledger" create="0" delete="0"
+                  decoration-muted="state == 'cancelled'"
+                  decoration-warning="variance_amount &gt; 0">
+                <field name="expense_date"/>
+                <field name="name"/>
+                <field name="source_type"/>
+                <field name="payment_method"/>
+                <field name="payment_ref"/>
+                <field name="estimated_amount" sum="Estimated"/>
+                <field name="amount" sum="Actual Paid"/>
+                <field name="variance_amount" sum="Variance"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_laborax_accountant_history" model="ir.actions.act_window">
+        <field name="name">Accountant History</field>
+        <field name="res_model">laborax.expense.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_id" ref="view_laborax_expense_entry_list_full"/>
+    </record>
+
+    <menuitem id="menu_laborax_accountant_history"
+              name="History"
+              parent="laborax_accountant.menu_laborax_accountant_app"
+              action="action_laborax_accountant_history"
+              sequence="90"/>
+
+    <!-- 5. Patient Invoices form: Print Invoice + Archive to History -->
+    <record id="view_laborax_invoice_form_accountant_ext" model="ir.ui.view">
+        <field name="name">laborax.invoice.form.accountant.ext</field>
+        <field name="model">laborax.invoice</field>
+        <field name="inherit_id" ref="laborax_accountant.view_laborax_invoice_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet" position="before">
+                <div class="oe_button_box" name="button_box">
+                    <button name="action_print_invoice"
+                            string="Print Invoice"
+                            type="object"
+                            class="btn-primary"/>
+                    <button name="action_archive_to_history"
+                            string="Archive to History"
+                            type="object"
+                            class="btn-secondary ms-2"
+                            invisible="archived_to_history"/>
+                </div>
+            </xpath>
+        </field>
+    </record>
+</odoo>

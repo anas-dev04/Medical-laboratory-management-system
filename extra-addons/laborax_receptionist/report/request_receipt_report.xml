@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_laborax_receipt" model="ir.actions.report">
+        <field name="name">Laboratory Test Receipt</field>
+        <field name="model">laborax.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">laborax_receptionist.report_laborax_receipt_template</field>
+        <field name="report_file">laborax_receptionist.report_laborax_receipt_template</field>
+        <field name="binding_model_id" ref="model_laborax_request"/>
+    </record>
+
+    <template id="report_laborax_receipt_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: sans-serif;">
+                        <h2 style="text-align: center; border-bottom: 2px solid #2c3e50; padding-bottom: 8px;">
+                            Test Registration &amp; Payment Receipt
+                        </h2>
+                        <table class="table table-bordered" style="width: 100%; margin-top: 12px;">
+                            <tr>
+                                <td><strong>Request #:</strong> <span t-field="o.name"/></td>
+                                <td><strong>Date:</strong> <span t-field="o.request_date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Patient Name:</strong> <span t-field="o.patient_id.name"/></td>
+                                <td><strong>CIN:</strong> <span t-field="o.patient_id.national_id"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong> <span t-field="o.patient_id.gender"/></td>
+                                <td><strong>Phone:</strong> <span t-field="o.patient_id.phone"/></td>
+                            </tr>
+                        </table>
+
+                        <h4 style="margin-top: 16px;">Requested Tests</h4>
+                        <table class="table table-striped" style="width: 100%;">
+                            <thead>
+                                <tr>
+                                    <th>Test</th>
+                                    <th>Sample Type</th>
+                                    <th>Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.line_ids" t-as="line">
+                                    <td><span t-field="line.test_id.name"/></td>
+                                    <td><span t-field="line.sample_type"/></td>
+                                    <td><span t-field="line.price"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <table class="table table-bordered" style="width: 60%; margin-left: auto; margin-top: 14px;">
+                            <tr>
+                                <td><strong>Total Amount</strong></td>
+                                <td><span t-field="o.total_amount"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Amount Paid</strong></td>
+                                <td><span t-field="o.amount_paid"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Remaining Balance</strong></td>
+                                <td><strong><span t-field="o.remaining_balance"/></strong></td>
+                            </tr>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

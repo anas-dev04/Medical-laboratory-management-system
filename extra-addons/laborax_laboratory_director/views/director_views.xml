@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_test_result_form_director" model="ir.ui.view">
+        <field name="name">laborax.test.result.form.director</field>
+        <field name="model">laborax.test.result</field>
+        <field name="inherit_id" ref="laborax_laboratory_technician.view_laborax_test_result_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_medical_validate" string="Validate Result" type="object"
+                        class="oe_highlight" invisible="not id or state != 'to_review'"/>
+                <button name="action_return_to_technician" string="Return for Correction" type="object"
+                        invisible="not id or state != 'to_review'"/>
+            </xpath>
+            <xpath expr="//field[@name='return_reason']" position="attributes">
+                <attribute name="readonly">0</attribute>
+                <attribute name="invisible">not id or (state != 'to_review' and not return_reason)</attribute>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Section Manager Validation">
+                    <group>
+                        <field name="director_id"/>
+                        <field name="validation_date"/>
+                    </group>
+                    <group>
+                        <field name="manager_notes" placeholder="Validation notes or correction details..."/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_laborax_director_report_list" model="ir.ui.view">
+        <field name="name">laborax.request.director.report.list</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="patient_cin"/>
+                <field name="final_report_issued"/>
+                <field name="report_received_from_lab"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_director_report_form" model="ir.ui.view">
+        <field name="name">laborax.request.director.report.form</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <form string="Final Report Validation &amp; Handover" create="false">
+                <header>
+                    <button name="action_print_final_report" string="Print Final Report" type="object"
+                            class="oe_highlight" invisible="not id or state != 'validated'"/>
+                    <button name="action_send_report_to_reception" string="Send Report to Reception" type="object"
+                            class="oe_highlight" invisible="not id or not final_report_issued or report_received_from_lab"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Patient &amp; Request">
+                            <field name="patient_id" readonly="1"/>
+                            <field name="patient_cin" readonly="1"/>
+                            <field name="request_date" readonly="1"/>
+                        </group>
+                        <group string="Final Report Handover">
+                            <field name="final_report_issued"/>
+                            <field name="final_report_date"/>
+                            <field name="report_received_from_lab"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Validated Test Results">
+                            <field name="result_ids" readonly="1">
+                                <list>
+                                    <field name="test_id"/>
+                                    <field name="result_value"/>
+                                    <field name="unit"/>
+                                    <field name="reference_range"/>
+                                    <field name="director_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_director_review" model="ir.actions.act_window">
+        <field name="name">Results Validation Queue</field>
+        <field name="res_model">laborax.test.result</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['to_review', 'returned'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('laborax_laboratory_technician.view_laborax_test_result_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_test_result_form_director')})]"/>
+    </record>
+
+    <record id="action_laborax_validated_requests_reports" model="ir.actions.act_window">
+        <field name="name">Final Reports &amp; Handover</field>
+        <field name="res_model">laborax.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['review', 'validated', 'completed'])]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_director_report_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_director_report_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_director_app" name="Medical Validation" sequence="40"/>
+    <menuitem id="menu_laborax_director_results" name="Results Validation Queue" parent="menu_laborax_director_app" action="action_laborax_director_review" sequence="10"/>
+    <menuitem id="menu_laborax_final_reports" name="Final Reports &amp; Handover" parent="menu_laborax_director_app" action="action_laborax_validated_requests_reports" sequence="20"/>
+</odoo>

@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_test_result_user,laborax.test.result.user,laborax_laboratory_technician.model_laborax_test_result,base.group_user,1,1,1,0

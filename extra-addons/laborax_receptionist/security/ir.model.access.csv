@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_patient_user,laborax.patient.user,laborax_receptionist.model_laborax_patient,base.group_user,1,1,1,0
+access_laborax_test_catalog_user,laborax.test.catalog.user,laborax_receptionist.model_laborax_test_catalog,base.group_user,1,1,1,0
+access_laborax_request_user,laborax.request.user,laborax_receptionist.model_laborax_request,base.group_user,1,1,1,0
+access_laborax_request_line_user,laborax.request.line.user,laborax_receptionist.model_laborax_request_line,base.group_user,1,1,1,1

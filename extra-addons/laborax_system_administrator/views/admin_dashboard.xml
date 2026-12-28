@@ -1,0 +1,187 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_user_list_admin" model="ir.ui.view">
+        <field name="name">res.users.list.laborax.admin</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="login"/>
+                <field name="laborax_role"/>
+                <!-- <field name="laborax_post_section"/> -->
+                
+                <!-- <field name="laborax_specialization_duration"/> -->
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_user_form_detailed" model="ir.ui.view">
+        <field name="name">res.users.form.laborax.detailed</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_archive_to_admin_history"
+                        string="Delete / Move to Admin History"
+                        type="object"
+                        invisible="not id or laborax_archived"/>
+            </xpath>
+            <xpath expr="//sheet" position="inside">
+                <group string="Laboratory Role, Section &amp; Tenure">
+                    <group>
+                        <field name="laborax_role" required="1"/>
+                        <field name="laborax_phone" placeholder="Phone Number"/>
+                        <field name="laborax_specialization_duration" placeholder="e.g. 3 years / specialization duration"/>
+                        <field name="laborax_post_section" placeholder="Assigned Section (e.g. Hematology, Reception)"/>
+                    </group>
+                    <group>
+                        <field name="laborax_employee_code" placeholder="Staff ID / Badge"/>
+                        <field name="laborax_work_notes" placeholder="Assignment &amp; work notes..."/>
+                        <field name="laborax_removal_reason" placeholder="Reason if modifying or moving user to Admin History..."/>
+                        <field name="laborax_archived" readonly="1"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_laborax_test_catalog_admin_list" model="ir.ui.view">
+        <field name="name">laborax.test.catalog.admin.list</field>
+        <field name="model">laborax.test.catalog</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="sample_type"/>
+                <field name="required_samples_count"/>
+                <field name="unit"/>
+                <field name="reference_range"/>
+                <field name="price"/>
+                <field name="admin_comment"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_dashboard_summary_form" model="ir.ui.view">
+        <field name="name">laborax.dashboard.summary.form</field>
+        <field name="model">laborax.dashboard.summary</field>
+        <field name="arch" type="xml">
+            <form string="LaboraX Read-Only Dashboard" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Income Summary (Read-Only)">
+                            <field name="daily_income"/>
+                            <field name="monthly_income"/>
+                            <field name="yearly_income"/>
+                        </group>
+                        <group string="Laboratory Activity (Read-Only)">
+                            <field name="patient_count"/>
+                            <field name="request_count"/>
+                            <field name="sample_count"/>
+                            <field name="result_pending_count"/>
+                            <field name="result_validated_count"/>
+                            <field name="reagent_alert_count"/>
+                            <field name="equipment_unavailable_count"/>
+                        </group>
+                    </group>
+                                <group string="EXPENSE SUMMARY (READ-ONLY)">
+                    <field name="today_expenses" readonly="1"/>
+                    <field name="month_expenses" readonly="1"/>
+                    <field name="year_expenses" readonly="1"/>
+                </group>
+                <group string="NET BALANCE (INCOME - EXPENSES)">
+                    <field name="today_net" readonly="1"/>
+                    <field name="month_net" readonly="1"/>
+                    <field name="year_net" readonly="1"/>
+                </group>
+            </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_laborax_admin_config_list" model="ir.ui.view">
+        <field name="name">laborax.admin.config.list</field>
+        <field name="model">laborax.admin.config</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="laboratory_name"/>
+                <field name="audit_log_enabled"/>
+                <field name="require_pre_validation_check"/>
+                <field name="active"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_audit_log_list" model="ir.ui.view">
+        <field name="name">laborax.audit.log.list</field>
+        <field name="model">laborax.audit.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="event_date"/>
+                <field name="category" widget="badge"/>
+                <field name="name"/>
+                <field name="user_id"/>
+                <field name="details"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_laborax_dashboard" model="ir.actions.act_window">
+        <field name="name">Central Dashboard</field>
+        <field name="res_model">laborax.dashboard.summary</field>
+        <field name="view_mode">form</field>
+    </record>
+
+    <record id="action_laborax_admin_users" model="ir.actions.act_window">
+        <field name="name">Users &amp; Roles</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('laborax_archived', '=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_user_list_admin')}), (0, 0, {'view_mode': 'form', 'view_id': ref('base.view_users_form')})]"/>
+    </record>
+
+    <record id="action_laborax_admin_users_history" model="ir.actions.act_window">
+        <field name="name">Users History (Admin)</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('laborax_archived', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_user_list_admin')}), (0, 0, {'view_mode': 'form', 'view_id': ref('base.view_users_form')})]"/>
+    </record>
+
+    <record id="action_laborax_admin_test_catalog" model="ir.actions.act_window">
+        <field name="name">Test Catalog</field>
+        <field name="res_model">laborax.test.catalog</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_laborax_admin_config" model="ir.actions.act_window">
+        <field name="name">System Settings</field>
+        <field name="res_model">laborax.admin.config</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <record id="action_laborax_audit_log" model="ir.actions.act_window">
+        <field name="name">Audit Log</field>
+        <field name="res_model">laborax.audit.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <menuitem id="menu_laborax_admin_app" name="System Administration" sequence="90"/>
+    <menuitem id="menu_laborax_dashboard" name="Central Dashboard" parent="menu_laborax_admin_app"
+              action="action_laborax_dashboard" sequence="5"/>
+    <menuitem id="menu_laborax_users" name="Users &amp; Roles" parent="menu_laborax_admin_app"
+              action="action_laborax_admin_users" sequence="10"/>
+    <menuitem id="menu_laborax_users_history" name="Users History" parent="menu_laborax_admin_app"
+              action="action_laborax_admin_users_history" sequence="12"/>
+    <menuitem id="menu_laborax_admin_catalog" name="Test Catalog" parent="menu_laborax_admin_app"
+              action="action_laborax_admin_test_catalog" sequence="15"/>
+    <menuitem id="menu_laborax_config" name="System Settings" parent="menu_laborax_admin_app"
+              action="action_laborax_admin_config" sequence="20"/>
+    <menuitem id="menu_laborax_audit" name="Audit Log" parent="menu_laborax_admin_app"
+              action="action_laborax_audit_log" sequence="30"/>
+</odoo>

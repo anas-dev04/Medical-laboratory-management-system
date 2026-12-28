@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_expense_entry_list" model="ir.ui.view">
+        <field name="name">laborax.expense.entry.list</field>
+        <field name="model">laborax.expense.entry</field>
+        <field name="arch" type="xml">
+            <list string="Expense Ledger" create="0" delete="0"
+                    decoration-muted="state == 'cancelled'"
+                    decoration-warning="variance_amount &gt; 0">
+                <field name="expense_date"/>
+                <field name="name"/>
+                <field name="source_type"/>
+                <field name="payment_method"/>
+                <field name="payment_ref"/>
+                <field name="estimated_amount" sum="Estimated"/>
+                <field name="amount" sum="Actual Paid"/>
+                <field name="variance_amount" sum="Variance"/>
+                <field name="state"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_expense_entry_form" model="ir.ui.view">
+        <field name="name">laborax.expense.entry.form</field>
+        <field name="model">laborax.expense.entry</field>
+        <field name="arch" type="xml">
+            <form string="Expense Ledger Entry" create="0" edit="0">
+                <header>
+                    <button name="action_cancel_expense" string="Cancel / Refund Entry" type="object"
+                            invisible="state != 'posted'"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="source_type"/>
+                            <field name="expense_date"/>
+                        </group>
+                        <group>
+                            <field name="estimated_amount"/>
+                            <field name="amount"/>
+                            <field name="variance_amount"/>
+                            <field name="payment_method"/>
+                            <field name="payment_ref"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_laborax_expense_entry_search" model="ir.ui.view">
+        <field name="name">laborax.expense.entry.search</field>
+        <field name="model">laborax.expense.entry</field>
+        <field name="arch" type="xml">
+            <search string="Search Expenses">
+                <field name="name"/>
+                <field name="payment_ref"/>
+                <filter name="posted" string="Posted" domain="[('state', '=', 'posted')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <filter name="stock" string="Stock Orders" domain="[('source_type', '=', 'stock')]"/>
+                <filter name="maintenance" string="Maintenance" domain="[('source_type', '=', 'maintenance')]"/>
+                <filter name="variance_over" string="Over Estimate" domain="[('variance_amount', '&gt;', 0)]"/>
+                <group>
+                    <filter name="group_source" string="Source Type" context="{'group_by': 'source_type'}"/>
+                    <filter name="group_method" string="Payment Method" context="{'group_by': 'payment_method'}"/>
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_laborax_expense_ledger" model="ir.actions.act_window">
+        <field name="name">Expense Ledger</field>
+        <field name="res_model">laborax.expense.entry</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_laborax_expense_entry_search"/>
+        <field name="context">{'search_default_posted': 1}</field>
+    </record>
+
+    <menuitem id="menu_laborax_expense_ledger"
+              name="Expense Ledger"
+              parent="laborax_accountant.menu_laborax_accounting_root"
+              action="action_laborax_expense_ledger"
+              sequence="40"/>
+</odoo>

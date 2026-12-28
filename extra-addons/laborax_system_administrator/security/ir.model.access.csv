@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_admin_config_user,laborax.admin.config.user,laborax_system_administrator.model_laborax_admin_config,base.group_user,1,1,1,0
+access_laborax_audit_log_user,laborax.audit.log.user,laborax_system_administrator.model_laborax_audit_log,base.group_user,1,0,1,0
+access_laborax_dashboard_summary_user,laborax.dashboard.summary.user,laborax_system_administrator.model_laborax_dashboard_summary,base.group_user,1,1,1,1

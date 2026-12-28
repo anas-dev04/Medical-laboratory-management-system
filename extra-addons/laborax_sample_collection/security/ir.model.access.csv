@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_sample_user,laborax.sample.user,laborax_sample_collection.model_laborax_sample,base.group_user,1,1,1,0

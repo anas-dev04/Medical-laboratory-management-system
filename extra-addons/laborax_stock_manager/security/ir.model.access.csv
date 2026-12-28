@@ -1,0 +1,4 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_laborax_reagent_user,laborax.reagent.user,laborax_stock_manager.model_laborax_reagent,base.group_user,1,1,1,0
+access_laborax_stock_movement_user,laborax.stock.movement.user,laborax_stock_manager.model_laborax_stock_movement,base.group_user,1,1,1,0
+access_laborax_stock_movement_line_user,laborax.stock.movement.line.user,laborax_stock_manager.model_laborax_stock_movement_line,base.group_user,1,1,1,1

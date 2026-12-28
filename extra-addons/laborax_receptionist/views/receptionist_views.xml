@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_patient_list" model="ir.ui.view">
+        <field name="name">laborax.patient.list</field>
+        <field name="model">laborax.patient</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="national_id"/>
+                <field name="gender"/>
+                <field name="phone"/>
+                <field name="request_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_patient_form" model="ir.ui.view">
+        <field name="name">laborax.patient.form</field>
+        <field name="model">laborax.patient</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group string="Essential Patient Information">
+                        <field name="name" placeholder="Full Name"/>
+                        <field name="national_id" placeholder="CIN"/>
+                        <field name="gender"/>
+                        <field name="phone" placeholder="Phone Number"/>
+                    </group>
+                    <notebook>
+                        <page string="Patient Requests">
+                            <field name="request_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="request_date"/>
+                                    <field name="total_amount"/>
+                                    <field name="amount_paid"/>
+                                    <field name="remaining_balance"/>
+                                    <field name="current_stage_label"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_laborax_request_list" model="ir.ui.view">
+        <field name="name">laborax.request.list</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="patient_id"/>
+                <field name="patient_cin"/>
+                <field name="request_date"/>
+                <field name="total_amount"/>
+                <field name="amount_paid"/>
+                <field name="remaining_balance"/>
+                <field name="current_stage_label"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_request_form" model="ir.ui.view">
+        <field name="name">laborax.request.form</field>
+        <field name="model">laborax.request</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" string="Confirm &amp; Send to Sample Collection" type="object"
+                            class="oe_highlight" invisible="not id or state != 'draft'"/>
+                    <button name="action_print_receipt" string="Print Test Receipt" type="object"
+                            invisible="not id or state == 'draft'"/>
+                    <button name="action_complete_and_archive" string="Complete &amp; Move to History" type="object"
+                            class="oe_highlight" invisible="not id or is_archived or state != 'validated'"/>
+                    <button name="action_cancel" string="Cancel" type="object"
+                            invisible="not id or state in ('validated', 'completed', 'cancelled')"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Patient Details">
+                            <field name="patient_id"/>
+                            <field name="patient_cin"/>
+                            <field name="patient_gender"/>
+                            <field name="patient_phone"/>
+                            <field name="request_date"/>
+                        </group>
+                        <group string="Payment &amp; Status">
+                            <field name="total_amount"/>
+                            <field name="amount_paid"/>
+                            <field name="remaining_balance"/>
+                            <field name="current_stage_label"/>
+                            <field name="report_received_from_lab"/>
+                        </group>
+                    </group>
+                    <group string="Select Multiple Tests">
+                        <field name="selected_test_ids" widget="many2many_tags"/>
+                    </group>
+                    <notebook>
+                        <page string="Selected Tests Breakdown">
+                            <field name="line_ids">
+                                <list editable="bottom">
+                                    <field name="test_id"/>
+                                    <field name="sample_type"/>
+                                    <field name="required_samples_count"/>
+                                    <field name="price"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Reception Notes">
+                            <field name="reception_notes" placeholder="Notes on payment, patient follow-up, or sample re-call..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_patient" model="ir.actions.act_window">
+        <field name="name">Patients</field>
+        <field name="res_model">laborax.patient</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_laborax_active_requests" model="ir.actions.act_window">
+        <field name="name">Active Test Requests</field>
+        <field name="res_model">laborax.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_archived', '=', False), ('state', '!=', 'cancelled')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_request_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_request_form')})]"/>
+    </record>
+
+    <record id="action_laborax_history_requests" model="ir.actions.act_window">
+        <field name="name">Requests History</field>
+        <field name="res_model">laborax.request</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_archived', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_request_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_request_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_reception_app" name="Reception" sequence="10"/>
+    <menuitem id="menu_laborax_patients" name="Patients" parent="menu_laborax_reception_app" action="action_laborax_patient" sequence="10"/>
+    <menuitem id="menu_laborax_active_requests" name="Lab Requests" parent="menu_laborax_reception_app" action="action_laborax_active_requests" sequence="20"/>
+    <menuitem id="menu_laborax_history_requests" name="Requests History" parent="menu_laborax_reception_app" action="action_laborax_history_requests" sequence="30"/>
+</odoo>

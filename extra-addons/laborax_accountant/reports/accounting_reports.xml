@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_stock_settlement" model="ir.actions.report">
+        <field name="name">Stock Order Receipt / Settlement</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">laborax_accountant.report_stock_settlement</field>
+        <field name="report_file">laborax_accountant.report_stock_settlement</field>
+        <field name="binding_model_id" ref="laborax_stock_manager.model_laborax_stock_movement"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_stock_settlement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>LaboraX — Stock Order Settlement &amp; Receipt</h2>
+                        <p>
+                            <strong>Reference:</strong> <span t-field="doc.display_name"/><br/>
+                            <strong>Payment Date:</strong> <span t-field="doc.payment_date"/><br/>
+                            <strong>Payment Method:</strong> <span t-field="doc.payment_method"/><br/>
+                            <strong>Payment Reference:</strong> <span t-field="doc.payment_ref"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Estimated Cost</th>
+                                    <th>Actual Paid Amount</th>
+                                    <th>Variance</th>
+                                    <th>Ledger Entry</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span t-field="doc.estimated_cost"/></td>
+                                    <td><span t-field="doc.actual_paid_amount"/></td>
+                                    <td><span t-esc="(doc.actual_paid_amount or 0.0) - (doc.estimated_cost or 0.0)"/></td>
+                                    <td><span t-field="doc.expense_entry_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><strong>Notes:</strong> <span t-field="doc.settlement_notes"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_maintenance_receipt" model="ir.actions.report">
+        <field name="name">Maintenance Payment Receipt</field>
+        <field name="model">laborax.maintenance.log</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">laborax_accountant.report_maintenance_receipt</field>
+        <field name="report_file">laborax_accountant.report_maintenance_receipt</field>
+        <field name="binding_model_id" ref="laborax_maintenance.model_laborax_maintenance_log"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_maintenance_receipt">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>LaboraX — Maintenance Payment Receipt</h2>
+                        <p>
+                            <strong>Equipment:</strong> <span t-field="doc.equipment_id.display_name"/><br/>
+                            <strong>Intervention Date:</strong> <span t-field="doc.intervention_date"/><br/>
+                            <strong>Settlement Date:</strong> <span t-field="doc.payment_date"/><br/>
+                            <strong>Payment Method:</strong> <span t-field="doc.payment_method"/><br/>
+                            <strong>Payment Reference:</strong> <span t-field="doc.payment_ref"/>
+                        </p>
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Estimated Cost</th>
+                                    <th>Confirmed Payment Amount</th>
+                                    <th>Variance</th>
+                                    <th>Ledger Entry</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><span t-field="doc.cost"/></td>
+                                    <td><span t-field="doc.actual_paid_amount"/></td>
+                                    <td><span t-esc="(doc.actual_paid_amount or 0.0) - (doc.cost or 0.0)"/></td>
+                                    <td><span t-field="doc.expense_entry_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p><strong>Notes:</strong> <span t-field="doc.settlement_notes"/></p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

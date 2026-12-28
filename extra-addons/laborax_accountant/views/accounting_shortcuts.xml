@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_laborax_invoicing_shortcut"
+              name="Customer Invoices"
+              parent="laborax_accountant.menu_laborax_accounting_root"
+              action="account.action_move_out_invoice_type"
+              sequence="50"/>
+
+    <menuitem id="menu_laborax_vendor_bills_shortcut"
+              name="Vendor Bills"
+              parent="laborax_accountant.menu_laborax_accounting_root"
+              action="account.action_move_in_invoice_type"
+              sequence="60"/>
+
+    <menuitem id="menu_laborax_inventory_shortcut"
+              name="Inventory Overview"
+              parent="laborax_accountant.menu_laborax_accounting_root"
+              action="stock.stock_picking_type_action"
+              sequence="70"/>
+</odoo>

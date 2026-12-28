@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Item List: clean and direct without extra clutter -->
+    <record id="view_laborax_reagent_list" model="ir.ui.view">
+        <field name="name">laborax.reagent.list</field>
+        <field name="model">laborax.reagent</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="code"/>
+                <field name="name"/>
+                <field name="item_type"/>
+                <field name="expiry_date" optional="show" invisible="item_type != 'consumable'"/>
+                <field name="min_qty"/>
+                <field name="current_qty"/>
+                <field name="stock_status" widget="badge" decoration-success="stock_status == 'ok'" decoration-warning="stock_status == 'warning'" decoration-danger="stock_status == 'critical'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Item Form: Name, Code, Type, Expiry Date ONLY when Consumable, Minimum Stock -->
+    <record id="view_laborax_reagent_form" model="ir.ui.view">
+        <field name="name">laborax.reagent.form</field>
+        <field name="model">laborax.reagent</field>
+        <field name="arch" type="xml">
+            <form string="Stock Item">
+                <sheet>
+                    <group string="Item Details">
+                        <field name="name" placeholder="Item Name"/>
+                        <field name="code" placeholder="Item Code"/>
+                        <field name="item_type"/>
+                        <field name="expiry_date" invisible="item_type != 'consumable'"/>
+                        <field name="is_expired_by_user" invisible="item_type != 'reagent'"/>
+                        <field name="min_qty"/>
+                        <field name="current_qty" readonly="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Movement List -->
+    <record id="view_laborax_stock_movement_list" model="ir.ui.view">
+        <field name="name">laborax.stock.movement.list</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="movement_date"/>
+                <field name="movement_type" widget="badge"/>
+                <field name="responsible_person"/>
+                <field name="accountant_status" widget="badge"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Unified Stock Movement Form: Editable in Draft, Read-Only Inspection once confirmed, Verification Mode on click -->
+    <record id="view_laborax_stock_movement_form" model="ir.ui.view">
+        <field name="name">laborax.stock.movement.form</field>
+        <field name="model">laborax.stock.movement</field>
+        <field name="arch" type="xml">
+            <form string="Stock In / Stock Out">
+                <header>
+                    <button name="action_confirm_stock_in_to_accountant"
+                            string="Confirm Order &amp; Send to Accountant"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not id or movement_type != 'in' or state not in ('draft', 'partial_shortage')"/>
+                    <button name="action_confirm_stock_out"
+                            string="Confirm Stock Out"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not id or movement_type != 'out' or state != 'draft'"/>
+                    <button name="action_start_receipt_verification"
+                            string="Verify Received Items"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not id or movement_type != 'in' or verification_mode or state not in ('sent_accountant', 'awaiting_receipt', 'partial_shortage')"/>
+                    <button name="action_verify_and_finalize_receipt"
+                            string="Confirm Receipt &amp; Archive to History"
+                            type="object"
+                            class="oe_highlight"
+                            invisible="not id or movement_type != 'in' or not verification_mode"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Movement Details">
+                            <field name="movement_type" readonly="state != 'draft'"/>
+                            <field name="movement_date" readonly="state != 'draft'"/>
+                            <field name="accountant_status" readonly="1" invisible="movement_type != 'in'"/>
+                            <field name="estimated_total_cost" readonly="1" invisible="movement_type != 'in'"/>
+                        </group>
+                        <group string="Stock Out Details (Responsible &amp; Reason)" invisible="movement_type != 'out'">
+                            <field name="responsible_person" readonly="state != 'draft'" placeholder="Who requested this item?"/>
+                            <field name="responsible_role" readonly="state != 'draft'"/>
+                            <field name="out_reason" readonly="state != 'draft'" placeholder="Why is this item needed in the lab?"/>
+                        </group>
+                        <group string="Receipt Verification" invisible="movement_type != 'in' or state == 'draft'">
+                            <field name="verification_mode" readonly="1"/>
+                            <field name="items_match_order" readonly="not verification_mode"/>
+                            <field name="reception_verified" readonly="1"/>
+                        </group>
+                    </group>
+
+                    <group string="Select Items Needed (Stock In)" invisible="movement_type != 'in' or state != 'draft'">
+                        <field name="in_item_ids" widget="many2many_tags"/>
+                    </group>
+
+                    <group string="Select Items Going Out (Stock Out)" invisible="movement_type != 'out' or state != 'draft'">
+                        <field name="out_item_ids" widget="many2many_tags"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Items &amp; Quantities">
+                            <field name="line_ids" readonly="state != 'draft' and not verification_mode">
+                                <list editable="bottom">
+                                    <field name="item_id" readonly="parent.state != 'draft'"/>
+                                    <field name="item_type" readonly="1"/>
+                                    <field name="qty_requested" readonly="parent.state != 'draft'"/>
+                                    <field name="unit_price" column_invisible="parent.movement_type != 'in'" readonly="parent.state != 'draft'"/>
+                                    <field name="line_total" column_invisible="parent.movement_type != 'in'" readonly="1"/>
+                                    <field name="qty_received" column_invisible="parent.movement_type != 'in' or parent.state == 'draft'" readonly="not parent.verification_mode"/>
+                                    <field name="qty_missing" column_invisible="parent.movement_type != 'in' or parent.state == 'draft'" readonly="1"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Accountant Notes" invisible="movement_type != 'in' or not accountant_notes">
+                            <field name="accountant_notes" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_reagent" model="ir.actions.act_window">
+        <field name="name">Items</field>
+        <field name="res_model">laborax.reagent</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_reagent_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_reagent_form')})]"/>
+    </record>
+
+    <record id="action_laborax_stock_movement" model="ir.actions.act_window">
+        <field name="name">Stock Movements</field>
+        <field name="res_model">laborax.stock.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_archived', '=', False)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_stock_movement_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_stock_movement_form')})]"/>
+    </record>
+
+    <record id="action_laborax_stock_history" model="ir.actions.act_window">
+        <field name="name">Stock History</field>
+        <field name="res_model">laborax.stock.movement</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('is_archived', '=', True)]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_stock_movement_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_stock_movement_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_stock_app" name="Stock Management" sequence="60"/>
+    <menuitem id="menu_laborax_reagents" name="Items" parent="menu_laborax_stock_app" action="action_laborax_reagent" sequence="10"/>
+    <menuitem id="menu_laborax_stock_moves" name="Stock Movements" parent="menu_laborax_stock_app" action="action_laborax_stock_movement" sequence="20"/>
+    <menuitem id="menu_laborax_stock_history" name="Stock History" parent="menu_laborax_stock_app" action="action_laborax_stock_history" sequence="30"/>
+</odoo>

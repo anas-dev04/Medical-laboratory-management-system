@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_laborax_final" model="ir.actions.report">
+        <field name="name">Final Laboratory Report</field>
+        <field name="model">laborax.request</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">laborax_laboratory_director.report_laborax_final_template</field>
+        <field name="report_file">laborax_laboratory_director.report_laborax_final_template</field>
+        <field name="binding_model_id" ref="laborax_receptionist.model_laborax_request"/>
+    </record>
+
+    <template id="report_laborax_final_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: sans-serif;">
+                        <h2 style="text-align: center; border-bottom: 2px solid #2c3e50; padding-bottom: 8px;">
+                            Final Laboratory Test Report
+                        </h2>
+                        <table class="table table-bordered" style="width: 100%; margin-top: 12px;">
+                            <tr>
+                                <td><strong>Request #:</strong> <span t-field="o.name"/></td>
+                                <td><strong>Date:</strong> <span t-field="o.request_date"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Patient Name:</strong> <span t-field="o.patient_id.name"/></td>
+                                <td><strong>CIN:</strong> <span t-field="o.patient_id.national_id"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Gender:</strong> <span t-field="o.patient_id.gender"/></td>
+                                <td><strong>Phone:</strong> <span t-field="o.patient_id.phone"/></td>
+                            </tr>
+                        </table>
+
+                        <h4 style="margin-top: 18px;">Test Results</h4>
+                        <table class="table table-striped" style="width: 100%; margin-top: 8px;">
+                            <thead>
+                                <tr>
+                                    <th>Test</th>
+                                    <th>Result</th>
+                                    <th>Unit</th>
+                                    <th>Reference Range</th>
+                                    <th>Validated By</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="o.result_ids" t-as="res">
+                                    <td><span t-field="res.test_id.name"/></td>
+                                    <td><strong><span t-field="res.result_value"/></strong></td>
+                                    <td><span t-field="res.unit"/></td>
+                                    <td><span t-field="res.reference_range"/></td>
+                                    <td><span t-field="res.director_id.name"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

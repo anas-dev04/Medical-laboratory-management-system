@@ -1,0 +1,24 @@
+﻿# Backups & database dumps
+backups/
+*.dump
+*.sql
+*.bak
+
+# Environment & Odoo secrets
+.env
+.env.*
+config/*.conf
+config/odoo.conf
+
+# Python & Odoo cache
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+test.txt

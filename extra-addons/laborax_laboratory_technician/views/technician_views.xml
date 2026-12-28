@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_laborax_tech_samples_list" model="ir.ui.view">
+        <field name="name">laborax.sample.tech.list</field>
+        <field name="model">laborax.sample</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false">
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="patient_id"/>
+                <field name="sample_type"/>
+                <field name="requested_test_ids" string="Requested Tests" widget="many2many_tags"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_tech_samples_form" model="ir.ui.view">
+        <field name="name">laborax.sample.tech.form</field>
+        <field name="model">laborax.sample</field>
+        <field name="arch" type="xml">
+            <form string="Sample Details &amp; Requested Tests" create="false" edit="false">
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Sample &amp; Request Details">
+                            <field name="request_id"/>
+                            <field name="patient_id"/>
+                            <field name="patient_cin"/>
+                            <field name="sample_type"/>
+                            <field name="collection_date"/>
+                        </group>
+                        <group string="Requested Tests">
+                            <field name="requested_test_ids" string="Requested Tests" widget="many2many_tags"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_laborax_test_result_list" model="ir.ui.view">
+        <field name="name">laborax.test.result.list</field>
+        <field name="model">laborax.test.result</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="request_id"/>
+                <field name="patient_id"/>
+                <field name="sample_id"/>
+                <field name="test_id"/>
+                <field name="result_ready"/>
+                <field name="technician_id"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_laborax_test_result_form" model="ir.ui.view">
+        <field name="name">laborax.test.result.form</field>
+        <field name="model">laborax.test.result</field>
+        <field name="arch" type="xml">
+            <form string="Laboratory Test Execution">
+                <header>
+                    <button name="action_submit_for_review" string="Send Result to Medical Validation" type="object"
+                            class="oe_highlight" invisible="not id or state not in ('draft', 'returned') or not result_ready"/>
+                    <field name="state" widget="statusbar"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group string="Sample Request &amp; Test">
+                            <field name="request_id"/>
+                            <field name="patient_id"/>
+                            <field name="sample_id"/>
+                            <field name="test_id"/>
+                            <field name="technician_id"/>
+                        </group>
+                        <group string="Result Output">
+                            <field name="result_ready"/>
+                            <field name="result_value"/>
+                            <field name="unit"/>
+                            <field name="reference_range"/>
+                            <field name="return_reason" invisible="not return_reason"/>
+                        </group>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_laborax_samples_in_lab" model="ir.actions.act_window">
+        <field name="name">Samples Sent to Lab</field>
+        <field name="res_model">laborax.sample</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', '=', 'sent_to_lab'), ('request_id.state', '!=', 'validated')]</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_tech_samples_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_tech_samples_form')})]"/>
+    </record>
+
+    <record id="action_laborax_test_result" model="ir.actions.act_window">
+        <field name="name">Test Requests &amp; Results</field>
+        <field name="res_model">laborax.test.result</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_laborax_test_result_list')}), (0, 0, {'view_mode': 'form', 'view_id': ref('view_laborax_test_result_form')})]"/>
+    </record>
+
+    <menuitem id="menu_laborax_technician_app" name="Laboratory Testing" sequence="30"/>
+    <menuitem id="menu_laborax_samples_in_lab" name="Samples Sent to Lab" parent="menu_laborax_technician_app" action="action_laborax_samples_in_lab" sequence="10"/>
+    <menuitem id="menu_laborax_test_results" name="Test Requests &amp; Results" parent="menu_laborax_technician_app" action="action_laborax_test_result" sequence="20"/>
+</odoo>
